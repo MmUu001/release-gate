@@ -1,0 +1,3 @@
+# edge-space
+
+Synthetic fixture.

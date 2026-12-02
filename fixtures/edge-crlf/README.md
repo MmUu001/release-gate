@@ -1,0 +1,3 @@
+# edge-crlf
+
+Synthetic fixture.

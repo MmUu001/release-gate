@@ -1,0 +1,13 @@
+{
+  "name": "edge-space",
+  "version": "1.2.3",
+  "description": "synthetic fixture: edge-space",
+  "type": "module",
+  "bin": {
+    "edge-space": "./cli.mjs"
+  },
+  "files": [
+    "cli.mjs",
+    "README.md"
+  ]
+}

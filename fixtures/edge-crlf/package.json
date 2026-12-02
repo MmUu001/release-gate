@@ -1,0 +1,13 @@
+{
+  "name": "edge-crlf",
+  "version": "1.2.3",
+  "description": "synthetic fixture: edge-crlf",
+  "type": "module",
+  "bin": {
+    "edge-crlf": "./cli.mjs"
+  },
+  "files": [
+    "cli.mjs",
+    "README.md"
+  ]
+}

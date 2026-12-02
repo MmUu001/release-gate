@@ -1,0 +1,16 @@
+{
+  "name": "broken-files",
+  "version": "1.2.3",
+  "description": "synthetic fixture: broken-files",
+  "type": "module",
+  "bin": {
+    "broken-files": "./cli.mjs"
+  },
+  "files": [
+    "cli.mjs",
+    "README.md"
+  ],
+  "exports": {
+    ".": "./missing.js"
+  }
+}

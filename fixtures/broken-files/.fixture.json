@@ -1,0 +1,4 @@
+{
+  "name": "broken-files",
+  "expect": "L6 FAIL (missing.js not on disk) -> exit 1"
+}

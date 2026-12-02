@@ -1,0 +1,4 @@
+{
+  "name": "broken-version",
+  "expect": "L1 FAIL -> exit 1"
+}

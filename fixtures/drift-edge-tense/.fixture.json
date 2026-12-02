@@ -1,0 +1,4 @@
+{
+  "name": "drift-edge-tense",
+  "expect": "R9.1 UNVERIFIED (human confirm), not a gate failure -> exit 0"
+}

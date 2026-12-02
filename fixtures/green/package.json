@@ -1,0 +1,13 @@
+{
+  "name": "green-fixture",
+  "version": "1.2.3",
+  "description": "synthetic fixture: everything consistent",
+  "type": "module",
+  "bin": {
+    "green-fixture": "./cli.mjs"
+  },
+  "files": [
+    "cli.mjs",
+    "README.md"
+  ]
+}

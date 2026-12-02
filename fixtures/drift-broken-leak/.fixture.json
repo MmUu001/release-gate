@@ -1,0 +1,4 @@
+{
+  "name": "drift-broken-leak",
+  "expect": "R8.1 FAIL (machine path leaked) -> exit 1"
+}

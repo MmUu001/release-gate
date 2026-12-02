@@ -1,0 +1,13 @@
+{
+  "name": "drift-green",
+  "version": "1.0.0",
+  "description": "synthetic fixture: drift-green",
+  "type": "module",
+  "bin": {
+    "drift-green": "./cli.mjs"
+  },
+  "files": [
+    "cli.mjs",
+    "README.md"
+  ]
+}

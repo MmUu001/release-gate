@@ -1,0 +1,4 @@
+{
+  "name": "drift-broken-ref",
+  "expect": "R4.1 FAIL (docs/missing.md linked but absent) -> exit 1"
+}

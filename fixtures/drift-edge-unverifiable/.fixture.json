@@ -1,0 +1,4 @@
+{
+  "name": "drift-edge-unverifiable",
+  "expect": "release group all SKIP (no package.json); drift R6 SKIP; exit 0"
+}

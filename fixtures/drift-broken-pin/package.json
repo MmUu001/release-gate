@@ -1,0 +1,13 @@
+{
+  "name": "drift-broken-pin",
+  "version": "1.0.0",
+  "description": "synthetic fixture: drift-broken-pin",
+  "type": "module",
+  "bin": {
+    "drift-broken-pin": "./cli.mjs"
+  },
+  "files": [
+    "cli.mjs",
+    "README.md"
+  ]
+}

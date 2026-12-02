@@ -1,0 +1,13 @@
+{
+  "name": "drift-broken-leak",
+  "version": "1.0.0",
+  "description": "synthetic fixture: drift-broken-leak",
+  "type": "module",
+  "bin": {
+    "drift-broken-leak": "./cli.mjs"
+  },
+  "files": [
+    "cli.mjs",
+    "README.md"
+  ]
+}

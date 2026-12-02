@@ -1,0 +1,4 @@
+{
+  "name": "edge-crlf",
+  "expect": "L1 PASS despite CRLF -> exit 0"
+}

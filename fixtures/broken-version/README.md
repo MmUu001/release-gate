@@ -1,0 +1,3 @@
+# broken-version
+
+Synthetic fixture.

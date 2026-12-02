@@ -1,0 +1,13 @@
+{
+  "name": "edge-no-changelog",
+  "version": "1.2.3",
+  "description": "synthetic fixture: edge-no-changelog",
+  "type": "module",
+  "bin": {
+    "edge-no-changelog": "./cli.mjs"
+  },
+  "files": [
+    "cli.mjs",
+    "README.md"
+  ]
+}

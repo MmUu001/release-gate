@@ -1,0 +1,7 @@
+{
+  "name": "deploy-broken",
+  "version": "1.0.0",
+  "type": "module",
+  "bin": { "deploy-broken": "./cli.mjs" },
+  "files": ["cli.mjs", "README.md"]
+}

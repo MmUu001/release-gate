@@ -1,0 +1,45 @@
+{
+  "name": "release-gate",
+  "version": "0.1.0",
+  "description": "Pre-release and post-deploy gate: one command, a PASS/FAIL table, machine-verifiable evidence for every row. Zero dependencies.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "release-gate": "bin/release-gate.mjs",
+    "release-gate-mcp": "mcp/release-gate-mcp.mjs"
+  },
+  "main": "bin/release-gate.mjs",
+  "exports": {
+    ".": "./bin/release-gate.mjs"
+  },
+  "files": [
+    "bin/",
+    "checks/",
+    "shared/",
+    "mcp/",
+    "README.md",
+    "LICENSE",
+    "package.json"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "release",
+    "deploy",
+    "gate",
+    "ci",
+    "verification",
+    "drift",
+    "mcp",
+    "cli",
+    "developer-tools"
+  ],
+  "scripts": {
+    "test": "node tests/unit.mjs && node tests/verify.mjs",
+    "check": "node bin/release-gate.mjs check",
+    "init": "node bin/release-gate.mjs init",
+    "mcp": "node mcp/release-gate-mcp.mjs",
+    "pack": "node tools/pack.mjs"
+  }
+}

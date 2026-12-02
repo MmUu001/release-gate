@@ -1,0 +1,13 @@
+{
+  "name": "broken-bin",
+  "version": "1.2.3",
+  "description": "synthetic fixture: broken-bin",
+  "type": "module",
+  "bin": {
+    "broken-bin": "./cli.mjs"
+  },
+  "files": [
+    "cli.mjs",
+    "README.md"
+  ]
+}

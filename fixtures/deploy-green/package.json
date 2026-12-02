@@ -1,0 +1,7 @@
+{
+  "name": "deploy-green",
+  "version": "1.0.0",
+  "type": "module",
+  "bin": { "deploy-green": "./cli.mjs" },
+  "files": ["cli.mjs", "README.md"]
+}

@@ -1,0 +1,4 @@
+{
+  "name": "drift-broken-pin",
+  "expect": "R1.1 FAIL (pinned 0.1.0, manifest 1.0.0); R10 SKIP (other package pin) -> exit 1"
+}

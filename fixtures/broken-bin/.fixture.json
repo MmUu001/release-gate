@@ -1,0 +1,4 @@
+{
+  "name": "broken-bin",
+  "expect": "L5 FAIL -> exit 1"
+}

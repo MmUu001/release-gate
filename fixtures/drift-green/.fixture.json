@@ -1,0 +1,4 @@
+{
+  "name": "drift-green",
+  "expect": "release green + drift green, R10 SKIP (no pinned self-install) -> exit 0"
+}

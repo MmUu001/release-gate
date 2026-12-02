@@ -1,0 +1,4 @@
+{
+  "name": "edge-no-changelog",
+  "expect": "L1/L2 SKIP -> exit 0"
+}

@@ -1,0 +1,9 @@
+# Locked line endings for files where CRLF would break behavior
+* text=auto eol=lf
+*.mjs text eol=lf
+*.js text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+# The CRLF fixture depends on its input actually being CRLF on disk:
+# exempt it from normalization or the test silently degrades after checkout.
+fixtures/edge-crlf/CHANGELOG.md -text

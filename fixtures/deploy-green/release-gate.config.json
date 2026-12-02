@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "deploy": {
+    "url": "http://127.0.0.1:47911/",
+    "versionToken": "v1.0.0",
+    "securityHeaders": true,
+    "indexable": true
+  }
+}

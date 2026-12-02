@@ -1,0 +1,106 @@
+{
+  "scannedAt": "2026-12-02T02:56:38.265Z",
+  "packages": 10,
+  "results": [
+    {
+      "package": "chalk",
+      "repo": "https://github.com/chalk/chalk",
+      "registryLatest": "6.0.1",
+      "findings": [],
+      "summary": {
+        "PASS": 5,
+        "SKIP": 3
+      }
+    },
+    {
+      "package": "commander",
+      "repo": "https://github.com/tj/commander.js",
+      "registryLatest": "15.1.0",
+      "findings": [],
+      "summary": {
+        "SKIP": 5,
+        "PASS": 3
+      }
+    },
+    {
+      "package": "debug",
+      "repo": "https://github.com/debug-js/debug",
+      "registryLatest": "4.4.3",
+      "findings": [],
+      "summary": {
+        "PASS": 5,
+        "SKIP": 3
+      }
+    },
+    {
+      "package": "semver",
+      "repo": "https://github.com/npm/node-semver",
+      "registryLatest": "7.8.6",
+      "findings": [],
+      "summary": {
+        "PASS": 5,
+        "SKIP": 3
+      }
+    },
+    {
+      "package": "uuid",
+      "repo": "https://github.com/uuidjs/uuid",
+      "registryLatest": "14.0.3",
+      "findings": [],
+      "summary": {
+        "PASS": 5,
+        "SKIP": 3
+      }
+    },
+    {
+      "package": "ms",
+      "repo": "https://github.com/vercel/ms",
+      "registryLatest": "2.1.3",
+      "findings": [],
+      "summary": {
+        "PASS": 5,
+        "SKIP": 3
+      }
+    },
+    {
+      "package": "yaml",
+      "repo": "https://github.com/eemeli/yaml",
+      "registryLatest": "2.9.1",
+      "findings": [],
+      "summary": {
+        "PASS": 5,
+        "SKIP": 3
+      }
+    },
+    {
+      "package": "rimraf",
+      "repo": "ssh://git@github.com/isaacs/rimraf",
+      "registryLatest": "6.1.4",
+      "findings": [],
+      "summary": {
+        "PASS": 5,
+        "SKIP": 3
+      }
+    },
+    {
+      "package": "minimist",
+      "repo": "https://github.com/minimistjs/minimist",
+      "registryLatest": "1.2.8",
+      "findings": [],
+      "summary": {
+        "PASS": 5,
+        "SKIP": 3
+      }
+    },
+    {
+      "package": "graceful-fs",
+      "repo": "https://github.com/isaacs/node-graceful-fs",
+      "registryLatest": "4.2.12",
+      "findings": [],
+      "summary": {
+        "PASS": 5,
+        "SKIP": 3
+      }
+    }
+  ]
+}

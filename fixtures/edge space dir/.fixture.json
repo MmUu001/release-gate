@@ -1,0 +1,4 @@
+{
+  "name": "edge space dir",
+  "expect": "paths with spaces work -> exit 0"
+}

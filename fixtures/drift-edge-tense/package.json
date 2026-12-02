@@ -1,0 +1,13 @@
+{
+  "name": "drift-edge-tense",
+  "version": "1.0.0",
+  "description": "synthetic fixture: drift-edge-tense",
+  "type": "module",
+  "bin": {
+    "drift-edge-tense": "./cli.mjs"
+  },
+  "files": [
+    "cli.mjs",
+    "README.md"
+  ]
+}

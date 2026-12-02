@@ -1,0 +1,13 @@
+{
+  "name": "drift-broken-ref",
+  "version": "1.0.0",
+  "description": "synthetic fixture: drift-broken-ref",
+  "type": "module",
+  "bin": {
+    "drift-broken-ref": "./cli.mjs"
+  },
+  "files": [
+    "cli.mjs",
+    "README.md"
+  ]
+}
