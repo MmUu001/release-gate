@@ -7,6 +7,14 @@
   "publishConfig": {
     "access": "public"
   },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MmUu001/release-gate.git"
+  },
+  "homepage": "https://github.com/MmUu001/release-gate#readme",
+  "bugs": {
+    "url": "https://github.com/MmUu001/release-gate/issues"
+  },
   "bin": {
     "release-gate": "bin/release-gate.mjs",
     "release-gate-mcp": "mcp/release-gate-mcp.mjs"
