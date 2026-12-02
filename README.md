@@ -43,7 +43,7 @@ mismatch. There are no scores.
 ## Install
 
 ```bash
-npm i -g release-gate     # after publish; until then use the dist zip
+npm i -g @leeruu/release-gate   # or: npx @leeruu/release-gate <repo-dir>
 release-gate init         # write release-gate.config.json (never overwrites)
 release-gate check        # run everything implemented, print the table
 ```

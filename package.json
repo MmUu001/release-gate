@@ -1,9 +1,12 @@
 {
-  "name": "release-gate",
+  "name": "@leeruu/release-gate",
   "version": "0.1.0",
   "description": "Pre-release and post-deploy gate: one command, a PASS/FAIL table, machine-verifiable evidence for every row. Zero dependencies.",
   "type": "module",
   "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
   "bin": {
     "release-gate": "bin/release-gate.mjs",
     "release-gate-mcp": "mcp/release-gate-mcp.mjs"
