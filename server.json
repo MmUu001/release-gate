@@ -1,0 +1,23 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.MmUu001/release-gate",
+  "description": "Pre-release and post-deploy gate: PASS/FAIL table with evidence for every row. Zero dependencies.",
+  "title": "release-gate",
+  "websiteUrl": "https://github.com/MmUu001/release-gate#readme",
+  "repository": {
+    "url": "https://github.com/MmUu001/release-gate",
+    "source": "github"
+  },
+  "version": "0.1.1",
+  "packages": [
+    {
+      "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
+      "identifier": "@leeruu/release-gate",
+      "version": "0.1.1",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}

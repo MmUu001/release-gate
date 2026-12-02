@@ -1,6 +1,7 @@
 {
   "name": "@leeruu/release-gate",
-  "version": "0.1.0",
+  "version": "0.1.1",
+  "mcpName": "io.github.MmUu001/release-gate",
   "description": "Pre-release and post-deploy gate: one command, a PASS/FAIL table, machine-verifiable evidence for every row. Zero dependencies.",
   "type": "module",
   "license": "MIT",
