@@ -14,6 +14,35 @@ One command, one PASS/FAIL table, evidence for every row.
 Zero dependencies. Node >= 18. Every row carries machine-verifiable evidence;
 nothing is scored, ranked, or fuzzed.
 
+## When you need this
+
+You have shipped at least one of these:
+
+- **A release where the version number in the tag did not match package.json.**
+  `npm publish` succeeded anyway; users installed the right code under the wrong
+  version, and nothing told you until someone diffed the tarball. → `L1`, `L3`, `L5`
+- **A README whose install command still points at an old version.** You bumped
+  the package three times; the copy-paste line said `@1.2.0` when the registry
+  said `1.5.1`, and the first bug report was "your docs are broken". → `R10`
+- **A deploy you could not verify.** CI went green, but the origin still served
+  the previous build, or a header you promised in the docs was silently missing.
+  → `D1`, `D2`, `D3`
+- **A retired site that kept answering 200.** You took it down; one of the two
+  endpoints still served a stale page, so crawlers kept indexing a dead product.
+  → `D5`
+- **A release note claiming a file exists.** The README links a path that moved
+  two refactors ago. Nobody clicks it, so nobody notices. → `R4`
+
+And you would rather find these **before** the user does, in one command, with a
+row per claim and the evidence that decided it.
+
+This is not a linter for style. It does not score, rank, or guess. Every row is
+one claim checked against a second source — the manifest against the changelog,
+the README against the registry, the live site against what you said it serves.
+
+If none of the five has happened to you yet: run it once on your repo, look at
+the `SKIP` reasons, and keep it for the day it does.
+
 ## The checks
 
 | ID | Check | Second truth source |
