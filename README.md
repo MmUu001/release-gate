@@ -1,5 +1,8 @@
 # release-gate
 
+[![CI](https://github.com/MmUu001/release-gate/actions/workflows/ci.yml/badge.svg)](https://github.com/MmUu001/release-gate/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/@leeruu/release-gate)](https://www.npmjs.com/package/@leeruu/release-gate)
+
 One command, one PASS/FAIL table, evidence for every row.
 
 `release-gate` verifies the three moments where releases actually break:
