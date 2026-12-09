@@ -8,7 +8,7 @@ One command, one PASS/FAIL table, evidence for every row.
 `release-gate` verifies the three moments where releases actually break:
 
 1. **before you publish** — does the manifest agree with the changelog, the tags, and the artifacts? (`release` group, L1–L6)
-2. **before you trust the docs** — do the README's claims still match the repo and the registry? (`drift` group, R1/R4/R5/R6/R8/R9/R10)
+2. **before you trust the docs** — do the README's claims still match the repo and the registry? (`drift` group, R1/R4/R5/R6/R8/R9/R10/R11)
 3. **after you deploy** — is the live site actually the thing you shipped, with the headers you promised? (`deploy` group, D1–D5)
 
 Zero dependencies. Node >= 18. Every row carries machine-verifiable evidence;
@@ -32,6 +32,10 @@ You have shipped at least one of these:
   → `D5`
 - **A release note claiming a file exists.** The README links a path that moved
   two refactors ago. Nobody clicks it, so nobody notices. → `R4`
+- **CI that has been quietly rotting.** Your workflow pins `actions/checkout@v4`
+  while the action is already at v7. The runner keeps working, so nothing warns
+  you; the day the old major is retired, the build breaks without explanation.
+  → `R11`
 
 And you would rather find these **before** the user does, in one command, with a
 row per claim and the evidence that decided it.
@@ -60,6 +64,7 @@ the `SKIP` reasons, and keep it for the day it does.
 | R6 | truth sources exist (readme, machine-readable manifest) | the repo |
 | R5a/b | package name and GitHub owner links match the repo slug | git remote or `.release-gate.json` |
 | R10 | pinned install commands for THIS package match the registry's latest tag | npm registry (network) |
+| R11 | GitHub Actions `uses:` pins match each action's latest release major | GitHub API (network) |
 | D1 | the deployed URL responds within the timeout | HTTP status |
 | D2 | the page carries the configured version token | response body |
 | D3 | expected security headers are present (CSP, HSTS, XCTO, Referrer-Policy, XFO, Permissions-Policy) | response headers |

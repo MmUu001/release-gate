@@ -288,6 +288,103 @@ export function defaultRegistryRunner() {
   };
 }
 
+// ---------- R11: GitHub Actions version drift ----------
+
+const WORKFLOW_DIR = '.github/workflows';
+const WORKFLOW_FILE = /\.ya?ml$/i;
+
+// The files whose `uses:` lines are versioned by GitHub tags. Docs are excluded
+// on purpose: a README example pin is not a behaviour of this repo.
+export function workflowFiles(repoDir) {
+  const out = [];
+  const dir = path.join(repoDir, WORKFLOW_DIR);
+  try {
+    for (const f of fs.readdirSync(dir).sort()) {
+      if (WORKFLOW_FILE.test(f)) out.push(`${WORKFLOW_DIR}/${f}`);
+    }
+  } catch { /* no workflows directory */ }
+  for (const root of ['action.yml', 'action.yaml']) {
+    if (readText(path.join(repoDir, root)) !== null) out.push(root);
+  }
+  return out;
+}
+
+// Extract `uses: owner/repo@ref` (also `owner/repo/sub@ref`). Local actions
+// (./path) and docker:// refs carry no GitHub tag, so they are not claims about
+// a version and are skipped here rather than reported.
+export function actionUses(text) {
+  const out = [];
+  text.split(/\r?\n/).forEach((line, i) => {
+    const m = line.match(/^\s*-?\s*uses:\s*["']?([^"'\s#]+)["']?/);
+    if (!m) return;
+    const spec = m[1];
+    if (/^\.\//.test(spec) || /^docker:\/\//i.test(spec)) return;
+    const at = spec.lastIndexOf('@');
+    if (at <= 0) return;
+    const full = spec.slice(0, at);
+    const ref = spec.slice(at + 1);
+    if (!/^[\w.-]+\/[\w.-]+/.test(full)) return;
+    out.push({ full, ref, line: i + 1, spec });
+  });
+  return out;
+}
+
+export function isCommitSha(ref) { return /^[0-9a-f]{40}$/i.test(ref); }
+
+// A ref that starts with a letter and is not v<number> is a branch or alias
+// (main, master, latest) — not a version claim we can judge.
+export function isUnpinnedRef(ref) {
+  return !/^v?\d/.test(ref);
+}
+
+// Compare a `uses:` ref against the action's newest tag.
+//   'skip'  — ref is a commit SHA, a branch, or unparseable
+//   'ok'    — major version matches (v4 vs v5.1.2 => stale; v4 vs v4.0.7 => ok)
+//   'stale' — the pinned major is behind the latest release's major
+export function compareActionRef(ref, latestTag) {
+  if (isCommitSha(ref) || isUnpinnedRef(ref)) return 'skip';
+  const refMajor = (ref.match(/^v?(\d+)/) || [])[1];
+  const latestMajor = (String(latestTag).match(/v?(\d+)/) || [])[1];
+  if (!refMajor || !latestMajor) return 'skip';
+  return Number(refMajor) < Number(latestMajor) ? 'stale' : 'ok';
+}
+
+// Default runner: the action's latest release tag, falling back to its newest
+// tag when the repo publishes no releases (many actions tag only).
+export function defaultActionLatest() {
+  return async function actionLatest(fullName) {
+    const H = { accept: 'application/vnd.github+json', 'user-agent': 'release-gate' };
+    let lastErr = null;
+    for (let attempt = 0; attempt <= REGISTRY_RETRIES; attempt++) {
+      try {
+        let res = await fetch(`https://api.github.com/repos/${fullName}/releases/latest`, {
+          headers: H, signal: AbortSignal.timeout(REGISTRY_TIMEOUT_MS)
+        });
+        if (res.status === 403) {
+          // Unauthenticated API is 60 requests/hour; do not burn retries on it.
+          return { ok: false, reason: 'GitHub API rate limit reached (unauthenticated) — rerun later or use --offline' };
+        }
+        if (res.ok) {
+          const j = await res.json();
+          if (j && typeof j.tag_name === 'string') return { ok: true, latest: j.tag_name };
+        }
+        res = await fetch(`https://api.github.com/repos/${fullName}/tags?per_page=1`, {
+          headers: H, signal: AbortSignal.timeout(REGISTRY_TIMEOUT_MS)
+        });
+        if (res.ok) {
+          const arr = await res.json();
+          if (Array.isArray(arr) && arr[0] && typeof arr[0].name === 'string') return { ok: true, latest: arr[0].name };
+          return { ok: false, reason: 'no tags on the action repository' };
+        }
+        lastErr = `github responded ${res.status}`;
+      } catch (e) {
+        lastErr = e && e.name === 'TimeoutError' ? `github timed out after ${REGISTRY_TIMEOUT_MS}ms` : `network error: ${e.message}`;
+      }
+    }
+    return { ok: false, reason: lastErr };
+  };
+}
+
 // ---------- the check group ----------
 
 // Convert one finding to a row. Finding rows always carry a sequence suffix
@@ -446,6 +543,45 @@ export async function checkDrift(repoDir, cfg, runners) {
     } else {
       const m0 = mismatches[0];
       rows.push(row('R10', 'drift', 'pinned install commands match the registry latest', STATUS.FAIL, `${m0.file}:${m0.line} pinned ${m0.pinned}, registry latest ${m0.latest}${mismatches.length > 1 ? ` (+${mismatches.length - 1} more)` : ''}`));
+    }
+  }
+
+  // R11 — GitHub Actions pins vs the action's latest release (network, injected)
+  const wfFiles = workflowFiles(repoDir);
+  if (wfFiles.length === 0) {
+    rows.push(row('R11', 'drift', 'GitHub Actions pins are current', STATUS.SKIP, 'no workflow or action files'));
+  } else if (cfg.offline) {
+    rows.push(row('R11', 'drift', 'GitHub Actions pins are current', STATUS.SKIP, 'offline mode'));
+  } else {
+    const allUses = [];
+    for (const f of wfFiles) {
+      const text = readText(path.join(repoDir, f)) || '';
+      for (const u of actionUses(text)) allUses.push({ ...u, file: f });
+    }
+    // Only version-tag refs are judged; commit SHAs are deliberate immutability
+    // and branch refs are not a version claim.
+    const judged = allUses.filter(u => !isCommitSha(u.ref) && !isUnpinnedRef(u.ref));
+    if (judged.length === 0) {
+      rows.push(row('R11', 'drift', 'GitHub Actions pins are current', STATUS.SKIP, `${allUses.length} uses ref(s), none pinned to a version tag to check`));
+    } else {
+      const cache = new Map();
+      let netFail = null;
+      const stale = [];
+      for (const u of judged) {
+        if (!cache.has(u.full)) cache.set(u.full, await runners.actionLatest(u.full));
+        const r = cache.get(u.full);
+        if (!r.ok) { netFail = r.reason; break; }
+        if (compareActionRef(u.ref, r.latest) === 'stale') stale.push({ ...u, latest: r.latest });
+      }
+      const count = `${judged.length} pin(s) across ${wfFiles.length} file(s)`;
+      if (netFail) {
+        rows.push(row('R11', 'drift', 'GitHub Actions pins are current', STATUS.UNVERIFIED, `github unreachable: ${netFail} (${count})`));
+      } else if (stale.length === 0) {
+        rows.push(row('R11', 'drift', 'GitHub Actions pins are current', STATUS.PASS, count));
+      } else {
+        const s0 = stale[0];
+        rows.push(row('R11', 'drift', 'GitHub Actions pins are current', STATUS.FAIL, `${s0.file}:${s0.line} ${s0.full}@${s0.ref}, latest ${s0.latest}${stale.length > 1 ? ` (+${stale.length - 1} more)` : ''}`));
+      }
     }
   }
 

@@ -14,7 +14,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadConfig, initConfig, ConfigError } from '../shared/config.js';
 import { checkRelease, defaultRunners } from '../checks/release.js';
-import { checkDrift, defaultRegistryRunner } from '../checks/drift.js';
+import { checkDrift, defaultRegistryRunner, defaultActionLatest } from '../checks/drift.js';
 import { checkDeploy, defaultHttpRunner } from '../checks/deploy.js';
 import { exitCode, summarize } from '../shared/findings.js';
 import { renderTable, renderJson } from '../shared/render.js';
@@ -30,7 +30,7 @@ export async function runCheck(repoDir, { only = null, json = false, strict = fa
   const rows = [];
   for (const g of groups) {
     if (g === 'release') rows.push(...checkRelease(repoDir, cfg, defaultRunners(repoDir)));
-    else if (g === 'drift') rows.push(...await checkDrift(repoDir, cfg, { ...defaultRunners(repoDir), registryLatest: defaultRegistryRunner() }));
+    else if (g === 'drift') rows.push(...await checkDrift(repoDir, cfg, { ...defaultRunners(repoDir), registryLatest: defaultRegistryRunner(), actionLatest: defaultActionLatest() }));
     else if (g === 'deploy') rows.push(...await checkDeploy(repoDir, cfg, { http: defaultHttpRunner(cfg.deploy && cfg.deploy.timeoutMs ? cfg.deploy.timeoutMs : 15000) }));
   }
   const summary = summarize(rows);

@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { checkRelease, defaultRunners, parseChangelogHead, parseEntryDate, tagsInclude, entryPoints, filesCover, localToday } from '../checks/release.js';
-import { checkDrift, pinnedSelfCommands } from '../checks/drift.js';
+import { checkDrift, pinnedSelfCommands, actionUses, compareActionRef } from '../checks/drift.js';
 import { checkDeploy } from '../checks/deploy.js';
 import { loadConfig, initConfig, ConfigError, defaultConfig } from '../shared/config.js';
 import { exitCode, summarize } from '../shared/findings.js';
@@ -140,6 +140,67 @@ eq(entryPoints({}), [], 'entryPoints empty package');
   });
   r = await checkDrift(siteRel, defaultConfig(), runners);
   eq(r.find(x => x.id === 'R4').status, 'PASS', 'R4 site-relative blob URL is not a repo path');
+}
+
+// ---------- R11: GitHub Actions version drift ----------
+{
+  // parsing: only owner/repo@ref counts; local, docker://, and ref-less are skipped
+  const yml = [
+    'jobs:',
+    '  a:',
+    '    steps:',
+    '      - uses: actions/checkout@v4',
+    '      - uses: actions/setup-node@v4.0.1 # comment',
+    '      - uses: ./.github/actions/local',
+    '      - uses: docker://alpine:3.19',
+    '      - uses: owner/repo/sub@v1',
+    '      - uses: no-repo-ref'
+  ].join('\n');
+  const uses = actionUses(yml);
+  eq(uses.length, 3, 'actionUses: three github refs; local/docker/ref-less skipped');
+  eq(uses[0], { full: 'actions/checkout', ref: 'v4', line: 4, spec: 'actions/checkout@v4' }, 'actionUses: first entry with line');
+  eq(uses[1].ref, 'v4.0.1', 'actionUses: full semver ref kept, comment stripped');
+  eq(uses[2].full, 'owner/repo/sub', 'actionUses: subpath preserved');
+
+  // comparison rules
+  eq(compareActionRef('v4', 'v7.0.1'), 'stale', 'v4 vs v7 -> stale');
+  eq(compareActionRef('v4', 'v4.1.0'), 'ok', 'v4 vs v4.1.0 -> ok (same major)');
+  eq(compareActionRef('v7.0.1', 'v7.0.1'), 'ok', 'exact -> ok');
+  eq(compareActionRef('v8', 'v7.0.1'), 'ok', 'newer than latest -> ok (never a false alarm)');
+  eq(compareActionRef('a'.repeat(40), 'v7'), 'skip', '40-hex sha -> skip');
+  eq(compareActionRef('main', 'v7'), 'skip', 'branch ref -> skip');
+
+  const runners = {
+    ...FAKE_RUNNERS,
+    registryLatest: async () => ({ ok: true, latest: '1.0.0' }),
+    actionLatest: async (full) => ({ ok: true, latest: full === 'actions/checkout' ? 'v7.0.1' : 'v4.2.0' })
+  };
+  const base = { 'package.json': '{"name":"x","version":"1.0.0"}', 'README.md': '# x\n' };
+
+  let dir = tmpRepo({ ...base, '.github/workflows/ci.yml': 'steps:\n  - uses: actions/checkout@v4\n' });
+  let r = await checkDrift(dir, defaultConfig(), runners);
+  eq(r.find(x => x.id === 'R11').status, 'FAIL', 'R11 stale major pin -> FAIL');
+  ok(r.find(x => x.id === 'R11').evidence.includes('v7.0.1'), 'R11 evidence names the latest release');
+
+  dir = tmpRepo({ ...base, '.github/workflows/ci.yml': 'steps:\n  - uses: actions/checkout@v7\n' });
+  r = await checkDrift(dir, defaultConfig(), runners);
+  eq(r.find(x => x.id === 'R11').status, 'PASS', 'R11 current major -> PASS');
+
+  dir = tmpRepo({ ...base, '.github/workflows/ci.yml': 'steps:\n  - uses: actions/checkout@' + 'a'.repeat(40) + '\n' });
+  r = await checkDrift(dir, defaultConfig(), runners);
+  eq(r.find(x => x.id === 'R11').status, 'SKIP', 'R11 sha-only -> SKIP (deliberate immutability)');
+
+  dir = tmpRepo(base);
+  r = await checkDrift(dir, defaultConfig(), runners);
+  eq(r.find(x => x.id === 'R11').status, 'SKIP', 'R11 no workflow files -> SKIP');
+
+  const down = { ...FAKE_RUNNERS, registryLatest: async () => ({ ok: true, latest: '1.0.0' }), actionLatest: async () => ({ ok: false, reason: 'network error: timeout' }) };
+  dir = tmpRepo({ ...base, '.github/workflows/ci.yml': 'steps:\n  - uses: actions/checkout@v4\n' });
+  r = await checkDrift(dir, defaultConfig(), down);
+  eq(r.find(x => x.id === 'R11').status, 'UNVERIFIED', 'R11 unreachable -> UNVERIFIED, never FAIL');
+
+  r = await checkDrift(dir, { ...defaultConfig(), offline: true }, runners);
+  eq(r.find(x => x.id === 'R11').status, 'SKIP', 'R11 offline -> SKIP');
 }
 
 // ---------- changelog parsing ----------eq(parseChangelogHead('# Changelog\n\n## [1.2.3] - 2026-01-15\n').version, '1.2.3', 'head parse: bracketed');
