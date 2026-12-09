@@ -1,0 +1,17 @@
+# Keep the build context to the runtime surface. The Dockerfile copies files
+# explicitly, but a small context still speeds up the build and avoids sending
+# fixtures, benchmark output and git history to the daemon.
+.git/
+.github/
+tests/
+fixtures/
+benchmarks/
+tools/
+dist/
+node_modules/
+*.log
+*.tgz
+release-gate.config.json
+# Local-only documentation that is not part of the image.
+server.json
+CHANGELOG.md

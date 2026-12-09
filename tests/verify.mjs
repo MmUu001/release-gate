@@ -188,6 +188,15 @@ try {
     if (!init.result || !init.result.serverInfo || init.result.serverInfo.name !== 'release-gate') {
       fail('MCP initialize', `unexpected serverInfo: ${JSON.stringify(init.result)}`);
     }
+    // serverInfo.version must track package.json: a hardcoded string here was
+    // already caught drifting once (0.1.0 while the manifest said 0.1.1).
+    {
+      const manifestVersion = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).version;
+      const servedVersion = init.result && init.result.serverInfo && init.result.serverInfo.version;
+      if (servedVersion !== manifestVersion) {
+        fail('MCP serverInfo.version', `serves ${servedVersion}, manifest says ${manifestVersion}`);
+      }
+    }
 
     const list = await rpc('tools/list', {});
     const names = (list.result && list.result.tools ? list.result.tools : []).map(t => t.name);

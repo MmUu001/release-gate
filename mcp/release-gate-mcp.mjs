@@ -12,12 +12,15 @@
 //   - a tool returning gate FAIL rows is a valid result, not a protocol error
 
 import readline from 'node:readline';
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runCheck, IMPLEMENTED_GROUPS } from '../bin/release-gate.mjs';
 import { initConfig, ConfigError } from '../shared/config.js';
 
-const VERSION = '0.1.0';
+// Read the version from the manifest instead of hardcoding it: a hardcoded
+// string is exactly the kind of drift this tool exists to catch.
+const VERSION = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version;
 
 const TOOLS = [
   {

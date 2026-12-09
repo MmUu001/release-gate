@@ -138,6 +138,20 @@ JSON-RPC):
 Tools: `release_gate_check { repoDir?, only? }` and `release_gate_init { repoDir? }`.
 A gate FAIL is a normal tool result (rows included), not a protocol error.
 
+### Run it as a container
+
+The image carries Node and the source only — there is nothing to install, because
+the package has no dependencies.
+
+```bash
+docker build -t release-gate-mcp .
+docker run -i --rm -v /path/to/your/repo:/work release-gate-mcp
+```
+
+Mount the repository at `/work`; with no `repoDir` argument the server resolves
+`.`, which is that mount. Pass `repoDir` explicitly to check a different path
+inside the container.
+
 ## What this does not do
 
 - It does not publish, deploy, or roll back anything. It verifies; you act.
