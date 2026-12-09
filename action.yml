@@ -1,0 +1,34 @@
+name: release-gate
+description: Pre-release and post-deploy gate with a PASS/FAIL table and evidence for every row.
+branding:
+  icon: shield
+  color: blue
+inputs:
+  groups:
+    description: 'Comma-separated check groups: release, drift, deploy (default: all implemented)'
+    required: false
+    default: ''
+  strict:
+    description: 'Treat SKIP/UNVERIFIED rows as gate failures'
+    required: false
+    default: 'false'
+outputs:
+  exit-code:
+    description: 'Gate exit code: 0 clean, 1 any FAIL (or SKIP/UNVERIFIED with strict), 2 config error'
+    value: ${{ steps.gate.outputs.exit-code }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 22
+    - id: gate
+      shell: bash
+      run: |
+        ARGS=""
+        if [ -n "${{ inputs.groups }}" ]; then ARGS="--only=${{ inputs.groups }}"; fi
+        if [ "${{ inputs.strict }}" = "true" ]; then ARGS="$ARGS --strict"; fi
+        node "$GITHUB_ACTION_PATH/bin/release-gate.mjs" check "$GITHUB_WORKSPACE" $ARGS
+        EXIT=$?
+        echo "exit-code=$EXIT" >> "$GITHUB_OUTPUT"
+        exit $EXIT
