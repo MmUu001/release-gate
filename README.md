@@ -152,6 +152,15 @@ Mount the repository at `/work`; with no `repoDir` argument the server resolves
 `.`, which is that mount. Pass `repoDir` explicitly to check a different path
 inside the container.
 
+### Try it before installing
+
+[![release-gate on Glama](https://glama.ai/mcp/servers/MmUu001/release-gate/badges/score.svg)](https://glama.ai/mcp/servers/MmUu001/release-gate)
+
+The server is listed on [Glama](https://glama.ai/mcp/servers/MmUu001/release-gate).
+From that listing you can browse both tools and their schemas, and open the server
+in [MCP Inspector](https://glama.ai/mcp/inspector) to call `release_gate_check`
+against a repository without installing anything locally.
+
 ## What this does not do
 
 - It does not publish, deploy, or roll back anything. It verifies; you act.
