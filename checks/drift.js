@@ -434,15 +434,24 @@ export async function checkDrift(repoDir, cfg, runners) {
   }
   const scanned = readmeFiles.length ? [...new Set(readmeFiles)] : [];
 
-  // R6 — truth-source presence
-  if (scanned.length === 0) {
-    rows.push(row('R6', 'drift', 'documentation truth sources present', STATUS.FAIL, 'no README found; nothing to scan for drift'));
-    return rows;
-  }
+  // R6 — truth-source presence.
+  // A directory with neither a README nor a manifest is not a project: there is
+  // nothing to make claims about, so this is SKIP, not FAIL. Failing there turns
+  // `release-gate check` in any scratch directory (or an MCP health probe with no
+  // repository mounted) into a false alarm. A real project that lost its README
+  // is still a genuine gap and keeps failing.
   const hasMachineManifest = (pkg && pkg.version) || MACHINE_MANIFESTS.some(f => fs.existsSync(path.join(repoDir, f)));
   const hasOpaqueManifest = (() => {
     try { return fs.readdirSync(repoDir).some(f => OPAQUE_MANIFESTS.test(f)); } catch { return false; }
   })();
+  if (scanned.length === 0) {
+    if (!hasMachineManifest && !hasOpaqueManifest) {
+      rows.push(row('R6', 'drift', 'documentation truth sources present', STATUS.SKIP, 'not a project: no README and no manifest to make claims about'));
+    } else {
+      rows.push(row('R6', 'drift', 'documentation truth sources present', STATUS.FAIL, 'no README found; nothing to scan for drift'));
+    }
+    return rows;
+  }
   const nested = hasMachineManifest ? [] : findNestedManifests(repoDir);
 
   let manifestUsable = Boolean(pkg && pkg.version);

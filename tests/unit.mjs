@@ -142,6 +142,25 @@ eq(entryPoints({}), [], 'entryPoints empty package');
   eq(r.find(x => x.id === 'R4').status, 'PASS', 'R4 site-relative blob URL is not a repo path');
 }
 
+// ---------- R6: no-README branch (empty dir vs real project) ----------
+{
+  const runners = { ...FAKE_RUNNERS, actionLatest: async () => ({ ok: true, latest: 'v1' }) };
+
+  // A directory that is not a project at all: no README, no manifest.
+  // Verified live: Glama's MCP health probe calls the tool with no repository
+  // mounted, and a FAIL there reads as an unhealthy server.
+  const empty = tmpRepo({ 'notes.txt': 'scratch' });
+  let r = await checkDrift(empty, defaultConfig(), runners);
+  eq(r.find(x => x.id === 'R6').status, 'SKIP', 'R6 empty dir (no readme, no manifest) -> SKIP');
+  eq(exitCode(r), 0, 'R6 empty dir does not fail the gate');
+
+  // A real project that lost its README is a genuine gap and must still fail.
+  const noDocs = tmpRepo({ 'package.json': '{"name":"x","version":"1.0.0"}' });
+  r = await checkDrift(noDocs, defaultConfig(), runners);
+  eq(r.find(x => x.id === 'R6').status, 'FAIL', 'R6 manifest without README -> FAIL');
+  eq(exitCode(r), 1, 'R6 missing README fails the gate');
+}
+
 // ---------- R11: GitHub Actions version drift ----------
 {
   // parsing: only owner/repo@ref counts; local, docker://, and ref-less are skipped
