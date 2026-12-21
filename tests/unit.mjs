@@ -7,7 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { checkRelease, defaultRunners, parseChangelogHead, parseEntryDate, tagsInclude, entryPoints, filesCover, localToday } from '../checks/release.js';
 import { checkDrift, pinnedSelfCommands, actionUses, compareActionRef } from '../checks/drift.js';
-import { checkDeploy } from '../checks/deploy.js';
+import { checkDeploy, robotsBlocksAll } from '../checks/deploy.js';
 import { loadConfig, initConfig, ConfigError, defaultConfig } from '../shared/config.js';
 import { exitCode, summarize } from '../shared/findings.js';
 
@@ -524,6 +524,33 @@ function deployRows(cfg, map) {
     'http://x/robots.txt': { status: 200, body: 'User-agent: *\nDisallow: /\n' }
   });
   eq(r.find(x => x.id === 'D4').status, 'FAIL', 'D4 robots disallows all -> FAIL');
+
+  // Live false positive: github.com has `Disallow: /` only in the Bytespider
+  // group while its wildcard group is open. A whole-file regex flagged it as
+  // "disallows the whole site". Only the `User-agent: *` group counts.
+  const githubLike = [
+    'User-agent: *',
+    'Disallow: /*/pulse',
+    'Disallow: /search',
+    '',
+    'User-agent: Bytespider',
+    'Disallow: /'
+  ].join('\n');
+  eq(robotsBlocksAll(githubLike), false, 'robots: Bytespider-only Disallow / is not whole-site');
+  eq(robotsBlocksAll('User-agent: *\nDisallow: /\n'), true, 'robots: wildcard Disallow / is whole-site');
+  eq(robotsBlocksAll('User-agent: otherbot\nDisallow: /\n'), false, 'robots: non-wildcard rule alone is not whole-site');
+
+  r = await deployRows(cfg, { 'http://x/': GOOD, 'http://x/robots.txt': { status: 200, body: githubLike } });
+  eq(r.find(x => x.id === 'D4').status, 'PASS', 'D4 github-like robots -> indexable PASS');
+
+  // A WAF answer (401/403/429) is not evidence about the deploy: the site can
+  // be healthy for people while blocking automated requests (live: npmjs.com).
+  r = await deployRows(cfg, { 'http://x/': { status: 403, headers: {}, body: 'blocked' } });
+  eq(r.find(x => x.id === 'D1').status, 'UNVERIFIED', 'D1 403 -> UNVERIFIED, not FAIL');
+  eq(r.find(x => x.id === 'D3').status, 'UNVERIFIED', 'D3 on 403 -> UNVERIFIED');
+  eq(r.find(x => x.id === 'D4').status, 'UNVERIFIED', 'D4 on 403 -> UNVERIFIED');
+  r = await deployRows(cfg, { 'http://x/': { status: 429, headers: {}, body: 'slow down' } });
+  eq(r.find(x => x.id === 'D1').status, 'UNVERIFIED', 'D1 429 -> UNVERIFIED');
 
   // X-Robots-Tag header counts as noindex
   r = await deployRows(retiredCfg, { 'http://x/': { ...GOOD, headers: { ...GOOD.headers, 'x-robots-tag': 'noindex' } }, 'http://x/robots.txt': { status: 404 } });
