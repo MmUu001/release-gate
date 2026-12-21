@@ -52,6 +52,7 @@
     "check": "node bin/release-gate.mjs check",
     "init": "node bin/release-gate.mjs init",
     "mcp": "node mcp/release-gate-mcp.mjs",
-    "pack": "node tools/pack.mjs"
+    "pack": "node tools/pack.mjs",
+    "prepublishOnly": "node bin/release-gate.mjs check ."
   }
 }
