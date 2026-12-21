@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.1.2] - 2026-12-21
+
+- drift: new R11 — GitHub Actions `uses:` pins are compared against each action's latest release major (first run flagged this repo's own `actions/checkout@v4`)
+- drift: R6 now SKIPs a directory that is neither a project nor has a manifest (found by Glama's health probe, which calls the tool with nothing mounted)
+- deploy: D4 parses `robots.txt` per user-agent group (github.com ships `Disallow: /` only for Bytespider; a whole-file regex called it "whole site")
+- deploy: D1 treats 401/403/429 as UNVERIFIED, not FAIL (a WAF answer is not evidence about the deploy; live: npmjs.com)
+- Dockerfile, .dockerignore and `glama.json` for the Glama listing
+- `prepublishOnly` runs the gate on every `npm publish` (dogfood)
+
 ## [0.1.1] - 2026-12-02
 
 - repository/homepage/bugs metadata (npm page now links the GitHub repo)
